@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ציירו את הרגשות</title>
+  <style>
+    :root {
+      --teal: #0f766e;
+      --pink: #9d174d;
+      --blue: #1e3a8a;
+      --yellow: #a16207;
+      --cream: #fffdf7;
+      --dark: #0f172a;
+      --muted: #64748b;
+      --white: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(180deg, var(--teal) 0%, var(--blue) 45%, var(--pink) 100%);
+    }
+
+    body {
+      color: var(--white);
+      touch-action: manipulation;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 460px;
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(10px);
+      border-radius: 24px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.18);
+      padding: 16px;
+    }
+
+    .header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 2rem;
+      line-height: 1.1;
+    }
+
+    .subtitle {
+      margin: 6px 0 0;
+      font-size: 0.95rem;
+      opacity: 0.95;
+      line-height: 1.4;
+    }
+
+    .emoji-title {
+      font-size: 2.6rem;
+      flex-shrink: 0;
+    }
+
+    .emotion-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .emotion-btn,
+    .tool-btn,
+    .action-btn,
+    .color-btn {
+      border: none;
+      cursor: pointer;
+      font: inherit;
+    }
+
+    .emotion-btn {
+      color: var(--white);
+      border-radius: 18px;
+      padding: 12px 8px;
+      text-align: center;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.14);
+      transition: transform 0.12s ease, opacity 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .emotion-btn:active,
+    .tool-btn:active,
+    .action-btn:active,
+    .color-btn:active {
+      transform: scale(0.97);
+    }
+
+    .emotion-btn.active {
+      outline: 3px solid var(--white);
+      box-shadow: 0 0 0 4px rgba(255,255,255,0.15);
+      opacity: 1;
+    }
+
+    .emotion-btn .emoji {
+      font-size: 1.7rem;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .emotion-btn .label {
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    .main-panel {
+      background: var(--cream);
+      color: var(--dark);
+      border-radius: 24px;
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.18);
+      padding: 16px;
+      flex: 1;
+    }
+
+    .section-box {
+      background: var(--white);
+      border: 2px dashed #cbd5e1;
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .section-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--blue);
+    }
+
+    .current-emotion {
+      color: var(--white);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .colors-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .color-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 4px solid var(--white);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
+    }
+
+    .color-btn.active {
+      border-color: var(--dark);
+    }
+
+    .tools-row,
+    .actions-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .tool-btn,
+    .action-btn {
+      color: var(--white);
+      font-weight: 700;
+      border-radius: 16px;
+      padding: 12px 16px;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.12);
+    }
+
+    .tool-btn {
+      font-size: 0.95rem;
+      padding: 10px 14px;
+    }
+
+    .range-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .range-row label {
+      color: var(--blue);
+      font-size: 0.95rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .range-row input[type="range"] {
+      width: 100%;
+    }
+
+    .range-value {
+      min-width: 28px;
+      text-align: center;
+      color: #475569;
+      font-weight: 700;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      overflow: hidden;
+      border-radius: 28px;
+      border: 4px solid #e2e8f0;
+      background: var(--white);
+      box-shadow: inset 0 8px 18px rgba(15, 23, 42, 0.08);
+    }
+
+    .canvas-badge {
+      position: absolute;
+      left: 12px;
+      top: 12px;
+      z-index: 2;
+      background: var(--yellow);
+      color: var(--white);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 999px;
+      pointer-events: none;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: var(--white);
+      touch-action: none;
+    }
+
+    .actions-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      margin-top: 14px;
+    }
+
+    .toast {
+      margin-top: 12px;
+      background: var(--blue);
+      color: var(--white);
+      border-radius: 16px;
+      padding: 12px;
+      text-align: center;
+      font-weight: 700;
+      display: none;
+    }
+
+    .toast.show {
+      display: block;
+    }
+
+    .footer {
+      text-align: center;
+      font-size: 0.92rem;
+      line-height: 1.5;
+      opacity: 0.95;
+    }
+
+    @media (max-width: 420px) {
+      .app { padding: 12px; }
+      h1 { font-size: 1.75rem; }
+      .emotion-grid { gap: 7px; }
+      .emotion-btn { padding: 10px 6px; }
+      .actions-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="card">
+      <div class="header-row">
+        <div>
+          <h1>ציירו את הרגשות</h1>
+          <p class="subtitle">בחרו רגש, בחרו צבע, וציירו איך הוא מרגיש לכם</p>
+        </div>
+        <div class="emoji-title">🎨</div>
+      </div>
+      <div class="emotion-grid" id="emotionGrid"></div>
+    </header>
+
+    <main class="main-panel">
+      <section class="section-box">
+        <div class="section-header">
+          <div class="section-title">לוח הציור שלי</div>
+          <div class="current-emotion" id="currentEmotion"></div>
+        </div>
+
+        <div class="colors-row" id="colorsRow"></div>
+
+        <div class="tools-row">
+          <button class="tool-btn" id="brushBtn">מברשת</button>
+          <button class="tool-btn" id="eraserBtn">מחק</button>
+          <button class="tool-btn" id="clearBtn">נקה</button>
+        </div>
+
+        <div class="range-row">
+          <label for="brushSize">עובי הקו</label>
+          <input id="brushSize" type="range" min="4" max="24" value="8" />
+          <span class="range-value" id="brushSizeValue">8</span>
+        </div>
+      </section>
+
+      <div class="canvas-wrap" id="canvasWrap">
+        <div class="canvas-badge">ציירו כאן</div>
+        <canvas id="drawCanvas"></canvas>
+      </div>
+
+      <div class="actions-row">
+        <button class="action-btn" id="saveBtn" style="background: var(--pink);">שמור ציור</button>
+        <button class="action-btn" id="resetBtn" style="background: var(--teal);">התחל מחדש</button>
+      </div>
+
+      <div class="toast" id="toast">הציור נשמר בהצלחה</div>
+    </main>
+
+    <footer class="card footer">
+      אפשר לצייר פנים, צבעים, קווים וצורות שמרגישים כמו הרגש שבחרתם.
+    </footer>
+  </div>
+
+  <script>
+    const emotions = [
+      { name: "שמחה", emoji: "😊", color: "#0F766E" },
+      { name: "עצב", emoji: "😢", color: "#1E3A8A" },
+      { name: "כעס", emoji: "😠", color: "#9D174D" },
+      { name: "פחד", emoji: "😨", color: "#A16207" },
+      { name: "רוגע", emoji: "😌", color: "#0F766E" },
+      { name: "הפתעה", emoji: "😲", color: "#1E3A8A" }
+    ];
+
+    const brushColors = ["#0F766E", "#9D174D", "#1E3A8A", "#A16207", "#FFFFFF", "#111827"];
+
+    let selectedEmotion = emotions[0];
+    let selectedColor = brushColors[0];
+    let tool = "brush";
+    let brushSize = 8;
+    let isDrawing = false;
+    let lastPoint = null;
+
+    const emotionGrid = document.getElementById("emotionGrid");
+    const colorsRow = document.getElementById("colorsRow");
+    const currentEmotion = document.getElementById("currentEmotion");
+    const brushBtn = document.getElementById("brushBtn");
+    const eraserBtn = document.getElementById("eraserBtn");
+    const clearBtn = document.getElementById("clearBtn");
+    const saveBtn = document.getElementById("saveBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const brushSizeInput = document.getElementById("brushSize");
+    const brushSizeValue = document.getElementById("brushSizeValue");
+    const toast = document.getElementById("toast");
+    const canvasWrap = document.getElementById("canvasWrap");
+    const canvas = document.getElementById("drawCanvas");
+    const ctx = canvas.getContext("2d");
+
+    function renderEmotions() {
+      emotionGrid.innerHTML = "";
+      emotions.forEach((emotion) => {
+        const btn = document.createElement("button");
+        btn.className = "emotion-btn" + (selectedEmotion.name === emotion.name ? " active" : "");
+        btn.style.backgroundColor = emotion.color;
+        btn.innerHTML = '<span class="emoji">' + emotion.emoji + '</span><span class="label">' + emotion.name + '</span>';
+        btn.addEventListener("click", () => {
+          selectedEmotion = emotion;
+          updateEmotionPill();
+          renderEmotions();
+        });
+        emotionGrid.appendChild(btn);
+      });
+    }
+
+    function renderColors() {
+      colorsRow.innerHTML = "";
+      brushColors.forEach((color) => {
+        const btn = document.createElement("button");
+        btn.className = "color-btn" + (selectedColor === color ? " active" : "");
+        btn.style.backgroundColor = color;
+        btn.setAttribute("aria-label", "בחירת צבע");
+        btn.addEventListener("click", () => {
+          selectedColor = color;
+          tool = "brush";
+          updateToolButtons();
+          renderColors();
+        });
+        colorsRow.appendChild(btn);
+      });
+    }
+
+    function updateEmotionPill() {
+      currentEmotion.textContent = selectedEmotion.emoji + ' ' + selectedEmotion.name;
+      currentEmotion.style.backgroundColor = selectedEmotion.color;
+    }
+
+    function updateToolButtons() {
+      brushBtn.style.background = tool === "brush" ? "var(--teal)" : "var(--muted)";
+      eraserBtn.style.background = tool === "eraser" ? "var(--yellow)" : "var(--muted)";
+      clearBtn.style.background = "var(--blue)";
+    }
+
+    function getDisplaySize() {
+      const width = Math.max(Math.floor(canvasWrap.clientWidth), 280);
+      const height = Math.max(Math.floor(width / 1.1), 300);
+      return { width, height };
+    }
+
+    function fillWhiteBackground() {
+      const size = getDisplaySize();
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fillRect(0, 0, size.width, size.height);
+    }
+
+    function resizeCanvas() {
+      const previous = document.createElement("canvas");
+      previous.width = canvas.width;
+      previous.height = canvas.height;
+      const previousCtx = previous.getContext("2d");
+      if (canvas.width && canvas.height) {
+        previousCtx.drawImage(canvas, 0, 0);
+      }
+
+      const dpr = Math.max(window.devicePixelRatio || 1, 1);
+      const size = getDisplaySize();
+
+      canvas.style.width = size.width + "px";
+      canvas.style.height = size.height + "px";
+      canvas.width = Math.floor(size.width * dpr);
+      canvas.height = Math.floor(size.height * dpr);
+
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.scale(dpr, dpr);
+      fillWhiteBackground();
+
+      if (previous.width > 0 && previous.height > 0) {
+        ctx.drawImage(previous, 0, 0, previous.width, previous.height, 0, 0, size.width, size.height);
+      }
+    }
+
+    function getPoint(event) {
+      const rect = canvas.getBoundingClientRect();
+      const touch = event.touches && event.touches[0];
+      const clientX = touch ? touch.clientX : event.clientX;
+      const clientY = touch ? touch.clientY : event.clientY;
+      return { x: clientX - rect.left, y: clientY - rect.top };
+    }
+
+    function drawLine(start, end) {
+      ctx.beginPath();
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.lineWidth = brushSize;
+      ctx.strokeStyle = tool === "eraser" ? "#FFFFFF" : selectedColor;
+      ctx.moveTo(start.x, start.y);
+      ctx.lineTo(end.x, end.y);
+      ctx.stroke();
+    }
+
+    function startDrawing(event) {
+      event.preventDefault();
+      isDrawing = true;
+      lastPoint = getPoint(event);
+      drawLine(lastPoint, lastPoint);
+    }
+
+    function draw(event) {
+      if (!isDrawing) return;
+      event.preventDefault();
+      const point = getPoint(event);
+      drawLine(lastPoint, point);
+      lastPoint = point;
+    }
+
+    function stopDrawing() {
+      isDrawing = false;
+      lastPoint = null;
+    }
+
+    function clearCanvas() {
+      fillWhiteBackground();
+    }
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => {
+        toast.classList.remove("show");
+      }, 1800);
+    }
+
+    brushBtn.addEventListener("click", () => {
+      tool = "brush";
+      updateToolButtons();
+    });
+
+    eraserBtn.addEventListener("click", () => {
+      tool = "eraser";
+      updateToolButtons();
+    });
+
+    clearBtn.addEventListener("click", clearCanvas);
+
+    saveBtn.addEventListener("click", () => {
+      const link = document.createElement("a");
+      link.href = canvas.toDataURL("image/png");
+      link.download = "emotion-" + selectedEmotion.name + ".png";
+      link.click();
+      showToast("הציור נשמר בהצלחה");
+    });
+
+    resetBtn.addEventListener("click", () => {
+      selectedEmotion = emotions[0];
+      selectedColor = brushColors[0];
+      tool = "brush";
+      brushSize = 8;
+      brushSizeInput.value = brushSize;
+      brushSizeValue.textContent = brushSize;
+      updateEmotionPill();
+      updateToolButtons();
+      renderEmotions();
+      renderColors();
+      clearCanvas();
+    });
+
+    brushSizeInput.addEventListener("input", (event) => {
+      brushSize = Number(event.target.value);
+      brushSizeValue.textContent = brushSize;
+    });
+
+    canvas.addEventListener("mousedown", startDrawing);
+    canvas.addEventListener("mousemove", draw);
+    canvas.addEventListener("mouseup", stopDrawing);
+    canvas.addEventListener("mouseleave", stopDrawing);
+    canvas.addEventListener("touchstart", startDrawing, { passive: false });
+    canvas.addEventListener("touchmove", draw, { passive: false });
+    canvas.addEventListener("touchend", stopDrawing);
+    canvas.addEventListener("touchcancel", stopDrawing);
+    window.addEventListener("resize", resizeCanvas);
+
+    updateEmotionPill();
+    updateToolButtons();
+    renderEmotions();
+    renderColors();
+    resizeCanvas();
+  </script>
+</body>
+</html>
